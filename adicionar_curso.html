@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adicionar Curso</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+  <div class="max-w-xl mx-auto bg-white p-6 rounded-lg shadow">
+    <h2 class="text-2xl font-bold mb-4 text-gray-800">Adicionar Novo Curso</h2>
+    <form id="cursoForm" class="space-y-4">
+      <input type="text" name="titulo" placeholder="Título do Curso" required class="w-full p-2 border rounded" />
+      <input type="text" name="turma" placeholder="Código da Turma (ex: MA-0123)" required class="w-full p-2 border rounded" />
+      <input type="text" name="dias" placeholder="Dias da Semana (ex: Segunda e Quarta)" required class="w-full p-2 border rounded" />
+      <input type="text" name="horario" placeholder="Horário (ex: 18:00 - 19:30)" required class="w-full p-2 border rounded" />
+      <input type="text" name="alunos" placeholder="Alunos (ex: 10/20)" required class="w-full p-2 border rounded" />
+      <input type="text" name="preenchimento" placeholder="Preenchimento (ex: 50% preenchida)" required class="w-full p-2 border rounded" />
+      <input type="text" name="topicos" placeholder="Tópicos separados por vírgula" required class="w-full p-2 border rounded" />
+      <select name="status" required class="w-full p-2 border rounded">
+        <option value="">Selecione o status</option>
+        <option value="emAndamento">Em Andamento</option>
+        <option value="porAbrir">Por Abrir</option>
+      </select>
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 w-full">Salvar Curso</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById('cursoForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const form = e.target;
+      const curso = {
+        titulo: form.titulo.value,
+        turma: form.turma.value,
+        dias: form.dias.value,
+        horario: form.horario.value,
+        alunos: form.alunos.value,
+        preenchimento: form.preenchimento.value,
+        topicos: form.topicos.value.split(',').map(t => t.trim()),
+        status: form.status.value
+      };
+
+      const cursos = JSON.parse(localStorage.getItem('cursos')) || [];
+      cursos.push(curso);
+      localStorage.setItem('cursos', JSON.stringify(cursos));
+
+      window.location.href = 'index.html'; // Redireciona para a página principal
+    });
+  </script>
+</body>
+</html>

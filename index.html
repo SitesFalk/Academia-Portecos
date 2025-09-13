@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portecos - Gestão Acadêmica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="343494750_968100034193625_8117239975772762852_n-removebg-preview.png" rel="icon">
+    <link href="343494750_968100034193625_8117239975772762852_n-removebg-preview.png" rel="apple-touch-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* Estilos existentes */
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+
+        .sidebar ul a {
+            color: #fff !important; /* Força a cor branca em todos os links da barra lateral */
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .formador-card:hover {
+            transform: scale(1.03);
+        }
+        .active-tab {
+            border-bottom: 2px solid blue;
+            color: blue;
+        }
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .submenu.open {
+            max-height: 200px; /* Ajuste conforme necessário */
+        }
+        .dropdown-arrow {
+            transition: transform 0.3s ease;
+        }
+        .dropdown-arrow.rotated {
+            transform: rotate(180deg);
+        }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            margin: 1rem;
+        }
+
+        /* Estilos para o modo escuro */
+        .dark-mode .bg-blue-800 { /* Sidebar */
+            background-color: #1f2937; /* Darker gray */
+        }
+        .dark-mode .sidebar {
+            border-right: 1px solid #374151; /* Darker border */
+        }
+        .dark-mode .text-white {
+            color: #e5e7eb; /* Light gray text */
+        }
+        .dark-mode .text-gray-800 {
+            color: #e5e7eb; /* Light gray text */
+        }
+        .dark-mode .text-gray-600 {
+            color: #9ca3af; /* Medium gray text */
+        }
+        .dark-mode .text-gray-500 {
+            color: #9ca3af; /* Medium gray text */
+        }
+        .dark-mode .text-gray-400 {
+            color: #6b7280; /* Lighter gray text */
+        }
+        .dark-mode .bg-white {
+            background-color: #1f2937; /* Darker gray background for cards */
+            border: 1px solid #374151; /* Darker border */
+        }
+        .dark-mode .shadow-md {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5); /* Darker shadow */
+        }
+        .dark-mode .border-gray-300 {
+            border-color: #4b5563; /* Darker border color */
+        }
+        .dark-mode .focus\:ring-blue-500 {
+            --tw-ring-color: #2563eb; /* Blue ring color */
+        }
+        .dark-mode .hover\:bg-blue-700 {
+            background-color: #1d4ed8; /* Darker blue on hover */
+        }
+        .dark-mode .border-b-2.border-blue-600 { /* Active tab for gestaoCursos */
+            border-color: #2563eb; /* Blue border */
+        }
+        .dark-mode .tab-button.active-tab { /* Active tab text */
+            color: #2563eb; /* Blue text */
+        }
+        .dark-mode .bg-blue-100 { /* Background for badges */
+            background-color: #dbeafe; /* Light blue */
+        }
+        .dark-mode .text-blue-600 { /* Text for badges */
+            color: #2563eb; /* Blue text */
+        }
+        .dark-mode .text-blue-800 { /* Text for badges */
+            color: #1d4ed8; /* Darker blue text */
+        }
+        .dark-mode .bg-yellow-100 { /* Background for badges */
+            background-color: #fef9c3; /* Light yellow */
+        }
+        .dark-mode .text-yellow-800 { /* Text for badges */
+            color: #92400e; /* Dark yellow text */
+        }
+        .dark-mode .text-red-500 { /* Danger colors */
+            color: #ef4444;
+        }
+        .dark-mode .hover\:text-red-700 { /* Danger colors on hover */
+            color: #b91c1c;
+        }
+        .dark-mode #mobile-menu-divider { /* Custom dark mode divider */
+            border-top-color: #374151;
+        }
+        .dark-mode body { /* General body background */
+            background-color: #111827; /* Very dark gray */
+        }
+
+        /* Responsividade para cursos submenu no mobile */
+        @media (max-width: 768px) { /* Tailor this breakpoint to your needs */
+            #cursosSubmenuMobile {
+                position: static; /* Remove posicionamento absoluto */
+                margin-left: 1rem; /* Mantém um pouco de indentação */
+                max-height: none; /* Garante que o submenu seja visível */
+                overflow: visible; /* Permite que o conteúdo transborde se necessário */
+                display: block; /* Garante que seja exibido */
+                opacity: 1; /* Torna visível */
+                transition: none; /* Remove transição para que apareça imediatamente */
+            }
+            #cursosSubmenuMobile li {
+                margin-bottom: 0.5rem; /* Espaçamento menor entre itens */
+            }
+            /* Ajustes adicionais para o ícone de dropdown */
+            .dropdown-arrow {
+                transform: rotate(0deg); /* Resetar rotação se necessário */
+            }
+            .dropdown-arrow.rotated {
+                transform: rotate(180deg);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <div class="flex h-screen overflow-hidden">
+        <div id="sidebar" class="sidebar bg-blue-800 text-white w-64 flex-shrink-0 hidden md:block">
+            <div class="p-4 flex items-center space-x-2 border-b border-blue-700">
+                <h1 class="text-xl font-bold">PORTECOS</h1>
+            </div>
+            <nav class="p-4">
+                <div class="mb-8">
+                    <h2 class="text-blue-300 uppercase text-xs font-semibold mb-4">Menu Principal</h2>
+                    <ul>
+                        <li class="mb-2">
+                            <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition text-white" onclick="showSection('dashboard'); setActive(event); closeMobileSidebar()">
+                                <i class="fas fa-tachometer-alt mr-3"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition text-white" onclick="toggleSubmenu(event, 'cursosSubmenuMobile'); setActive(event)">
+                                <i class="fas fa-book mr-3"></i>
+                                Cursos
+                                <i class="fas fa-chevron-down dropdown-arrow ml-auto"></i>
+                            </a>
+                            <ul id="cursosSubmenuMobile" class="submenu ml-4">
+                                <li class="mb-1">
+                                    <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition text-white" onclick="showSection('gestaoCursos'); setActive(event); closeMobileSidebar()">
+                                        <i class="fas fa-list-alt mr-3"></i>
+                                        Gestão de Cursos
+                                    </a>
+                                </li>
+                                <li class="mb-1">
+                                    <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition text-white" onclick="showSection('adicionarCurso'); setActive(event); closeMobileSidebar()">
+                                        <i class="fas fa-plus-circle mr-3"></i>
+                                        Adicionar Curso
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition text-white" onclick="showSection('turmas'); setActive(event); closeMobileSidebar()">
+                                <i class="fas fa-users mr-3"></i>
+                                Turmas
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition text-white" onclick="showSection('formadores'); setActive(event); closeMobileSidebar()">
+                                <i class="fas fa-chalkboard-teacher mr-3"></i>
+                                Formadores
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition text-white" onclick="showSection('financas'); setActive(event); closeMobileSidebar()">
+                                <i class="fas fa-wallet mr-3"></i>
+                                Finanças
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition text-white" onclick="showSection('configuracoes'); setActive(event); closeMobileSidebar()">
+                                <i class="fas fa-cog mr-3"></i>
+                                Configurações
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+
+        <div class="md:hidden fixed bottom-4 right-4 z-50">
+            <button id="sidebarToggle" class="bg-blue-700 text-white p-3 rounded-full shadow-lg">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <div id="mobileSidebar" class="sidebar fixed inset-0 bg-blue-800 text-white z-40 transform -translate-x-full md:hidden">
+            <div class="p-4 flex justify-between items-center border-b border-blue-700">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-dumbbell text-2xl text-blue-300"></i>
+                    <h1 class="text-xl font-bold">PORTECOS</h1>
+                </div>
+                <button id="closeSidebar" class="text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="p-4">
+                <div class="mb-8">
+                    <h2 class="text-blue-300 uppercase text-xs font-semibold mb-4">Menu Principal</h2>
+                    <ul>
+                        <li class="mb-2">
+                            <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition" onclick="showSection('dashboard'); setActive(event); closeMobileSidebar()">
+                                <i class="fas fa-tachometer-alt mr-3"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition" onclick="toggleSubmenu(event, 'cursosSubmenuMobile'); setActive(event)">
+                                <i class="fas fa-book mr-3"></i>
+                                Cursos
+                                <i class="fas fa-chevron-down dropdown-arrow ml-auto"></i>
+                            </a>
+                            <ul id="cursosSubmenuMobile" class="submenu ml-4">
+                                <li class="mb-1">
+                                    <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition" onclick="showSection('gestaoCursos'); setActive(event); closeMobileSidebar()">
+                                        <i class="fas fa-list-alt mr-3"></i>
+                                        Gestão de Cursos
+                                    </a>
+                                </li>
+                                <li class="mb-1">
+                                    <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition" onclick="showSection('adicionarCurso'); setActive(event); closeMobileSidebar()">
+                                        <i class="fas fa-plus-circle mr-3"></i>
+                                        Adicionar Curso
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition" onclick="showSection('turmas'); setActive(event); closeMobileSidebar()">
+                                <i class="fas fa-users mr-3"></i>
+                                Turmas
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition" onclick="showSection('formadores'); setActive(event); closeMobileSidebar()">
+                                <i class="fas fa-chalkboard-teacher mr-3"></i>
+                                Formadores
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition" onclick="showSection('financas'); setActive(event); closeMobileSidebar()">
+                                <i class="fas fa-wallet mr-3"></i>
+                                Finanças
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="flex items-center p-2 rounded hover:bg-blue-700 transition" onclick="showSection('configuracoes'); setActive(event); closeMobileSidebar()">
+                                <i class="fas fa-cog mr-3"></i>
+                                Configurações
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+
+        <div class="flex-1 overflow-auto">
+            <header class="bg-white shadow-sm">
+                <div class="flex justify-between items-center p-4">
+                    <div class="flex items-center">
+                        <h1 class="text-xl font-semibold text-gray-800" id="sectionTitle">Dashboard</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <img src="magno.jpg" alt="Admin" class="w-8 h-8 rounded-full">
+                            <span class="text-sm font-medium">Admin</span>
+                        </div>
+                        <button id="darkModeToggle" class="text-gray-600 hover:text-gray-800 focus:outline-none">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <div class="relative">
+                            <button id="languageDropdownButton" class="text-gray-600 hover:text-gray-800 focus:outline-none flex items-center">
+                                <i class="fas fa-globe mr-2"></i> <span id="currentLanguage">PT</span>
+                            </button>
+                            <div id="languageDropdown" class="hidden absolute right-0 mt-2 w-32 bg-white rounded-md shadow-lg py-1 z-10">
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-lang="pt">Português</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-lang="en">English</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" data-lang="es">Español</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section id="dashboard" class="p-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-gray-500">Total de Cursos</p>
+                                <h3 class="text-2xl font-bold" id="totalCursos">0</h3>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-full">
+                                <i class="fas fa-book text-blue-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-gray-500">Turmas Ativas</p>
+                                <h3 class="text-2xl font-bold" id="turmasAtivas">0</h3>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-full">
+                                <i class="fas fa-users text-blue-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-gray-500">Formadores</p>
+                                <h3 class="text-2xl font-bold" id="totalFormadores">0</h3>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-full">
+                                <i class="fas fa-chalkboard-teacher text-blue-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-gray-500">Receita Mensal</p>
+                                <h3 class="text-2xl font-bold" id="receitaMensal">0 Kz</h3>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-full">
+                                <i class="fas fa-wallet text-blue-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white p-4 rounded-lg shadow lg:col-span-2">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold">Inscrições Mensais</h3>
+                            <select id="enrollmentPeriod" class="bg-gray-100 border border-gray-300 rounded px-2 py-1 text-sm">
+                                <option value="6">Últimos 6 meses</option>
+                                <option value="12">Últimos 12 meses</option>
+                                <option value="year">Este ano</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="enrollmentsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold">Cursos com mais Inscritos</h3>
+                            <button onclick="openAddTopCursoModal()" class="text-blue-600 hover:underline text-sm">Adicionar</button>
+                        </div>
+                        <div id="topCursosList" class="space-y-3">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="gestaoCursos" class="p-4 hidden">
+                <div class="max-w-6xl mx-auto">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+                        <div>
+                            <h1 class="text-4xl font-bold text-gray-800 tracking-tight flex items-center">
+                                <span class="bg-blue-100 text-blue-600 p-3 rounded-xl mr-4">
+                                    <i class="fas fa-book-open"></i>
+                                </span>
+                                Gestão de Cursos
+                            </h1>
+                            <p class="text-gray-500 mt-2">Gerencie todos os seus cursos em um só lugar</p>
+                        </div>
+                        <div class="mt-4 md:mt-0">
+                            <div class="relative">
+                                <input type="text" id="searchCursosInput" placeholder="Buscar cursos..." class="pl-10 pr-4 py-2.5 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full md:w-64">
+                                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex border-b border-gray-200 mb-8 space-x-8">
+                        <button class="tab-button active-tab text-blue-600 font-medium pb-3 transition text-lg" onclick="showTabGestao(event, 'emAndamentoCursos')">
+                            <i class="fas fa-play-circle mr-2"></i> Em Andamento
+                            <span class="ml-2 bg-blue-100 text-blue-800 text-xs font-medium px-2 py-0.5 rounded-full" id="countEmAndamento">0</span>
+                        </button>
+                        <button class="tab-button text-gray-600 font-medium pb-3 transition text-lg" onclick="showTabGestao(event, 'porAbrirCursos')">
+                            <i class="far fa-clock mr-2"></i> Por Abrir
+                            <span class="ml-2 bg-yellow-100 text-yellow-800 text-xs font-medium px-2 py-0.5 rounded-full" id="countPorAbrir">0</span>
+                        </button>
+                    </div>
+
+                    <div id="emAndamentoCursos" class="tab-content">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-semibold text-gray-700">Cursos em andamento</h3>
+                        </div>
+                        <div id="listaAndamentoCursos" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        </div>
+                    </div>
+
+                    <div id="porAbrirCursos" class="tab-content hidden">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-semibold text-gray-700">Cursos por abrir</h3>
+                        </div>
+                        <div id="listaPorAbrirCursos" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="adicionarCurso" class="p-4 hidden">
+                <h1 class="text-2xl font-bold text-gray-800 mb-6">Adicionar Novo Curso</h1>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <form id="cursoForm">
+                        <input type="hidden" id="cursoId">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="tituloCurso" class="block text-sm font-medium text-gray-700 mb-1">Título do Curso</label>
+                                <input type="text" id="tituloCurso" name="tituloCurso" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                            <div>
+                                <label for="turmaCurso" class="block text-sm font-medium text-gray-700 mb-1">Código da Turma</label>
+                                <input type="text" id="turmaCurso" name="turmaCurso" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                            <div>
+                                <label for="diasCurso" class="block text-sm font-medium text-gray-700 mb-1">Dias da Semana</label>
+                                <input type="text" id="diasCurso" name="diasCurso" placeholder="Ex: Seg/Qua/Sex" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                            <div>
+                                <label for="horarioCurso" class="block text-sm font-medium text-gray-700 mb-1">Horário</label>
+                                <input type="text" id="horarioCurso" name="horarioCurso" placeholder="Ex: 19:00-21:00" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                            <div>
+                                <label for="alunosCurso" class="block text-sm font-medium text-gray-700 mb-1">Número de Alunos</label>
+                                <input type="number" id="alunosCurso" name="alunosCurso" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="preenchimentoCurso" class="block text-sm font-medium text-gray-700 mb-1">Percentual de Preenchimento (%)</label>
+                                <input type="number" id="preenchimentoCurso" name="preenchimentoCurso" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                            <div>
+                                <label for="statusCurso" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                                <select id="statusCurso" name="statusCurso" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                                    <option value="emAndamento">Em Andamento</option>
+                                    <option value="porAbrir">Por Abrir</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="topicosCurso" class="block text-sm font-medium text-gray-700 mb-1">Tópicos Abordados (separados por vírgula)</label>
+                            <input type="text" id="topicosCurso" name="topicosCurso" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div class="mt-6 text-right">
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md shadow-md transition">Salvar Curso</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section id="turmas" class="p-4 hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Gestão de Turmas</h2>
+                    <button onclick="openTurmaModal('create')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center shadow-md transition duration-300 ease-in-out">
+                        <i class="fas fa-plus mr-2"></i> Criar Turma
+                    </button>
+                </div>
+
+                <div class="flex space-x-4 mb-6 border-b border-gray-200 pb-2">
+                    <button class="pb-2 px-4 active-tab font-medium text-blue-600 border-b-2 border-blue-600" onclick="filterTurmas('all')">Todas</button>
+                    <button class="pb-2 px-4 font-medium text-gray-600" onclick="filterTurmas('emAndamento')">Em Andamento</button>
+                    <button class="pb-2 px-4 font-medium text-gray-600" onclick="filterTurmas('futuras')">Futuras</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                        <div class="p-4 border-b border-gray-200 bg-gray-50">
+                            <h3 class="font-semibold text-lg text-gray-700">Turmas em Andamento</h3>
+                        </div>
+                        <div id="listaTurmasAndamento" class="divide-y divide-gray-100">
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                        <div class="p-4 border-b border-gray-200 bg-gray-50">
+                            <h3 class="font-semibold text-lg text-gray-700">Turmas Futuras</h3>
+                        </div>
+                        <div id="listaTurmasFuturas" class="divide-y divide-gray-100">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="formadores" class="p-4 hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Gestão de Formadores</h2>
+                    <button onclick="openFormadorModal('create')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center shadow-md transition duration-300 ease-in-out">
+                        <i class="fas fa-plus mr-2"></i> Adicionar Formador
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="formadores-grid">
+                </div>
+            </section>
+
+            <section id="financas" class="p-4 hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-2xl font-bold text-gray-800">Finanças</h1>
+                    <button id="editFinancasBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center shadow-md transition duration-300 ease-in-out">
+                        <i class="fas fa-edit mr-2"></i> Editar Dados
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h2 class="text-xl font-bold mb-4">Resumo Financeiro</h2>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-gray-600">Total Receitas:</span>
+                            <span class="font-bold text-green-600" id="totalReceitas">0 Kz</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-gray-600">Total Despesas:</span>
+                            <span class="font-bold text-red-600" id="totalDespesas">0 Kz</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Saldo:</span>
+                            <span class="font-bold text-blue-700" id="saldoFinanceiro">0 Kz</span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h2 class="text-xl font-bold mb-4">Receitas por Curso</h2>
+                        <div class="chart-container">
+                            <canvas id="receitasCursoChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-xl font-bold mb-4">Histórico de Transações</h2>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descrição</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historicoTransacoes" class="bg-white divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="configuracoes" class="p-4 hidden">
+                <h1 class="text-2xl font-bold text-gray-800 mb-6">Configurações</h1>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="mb-6">
+                        <h2 class="text-lg font-semibold text-gray-700 mb-3">Informações da Instituição</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="nomeInstituicao" class="block text-sm font-medium text-gray-700 mb-1">Nome da Instituição</label>
+                                <input type="text" id="nomeInstituicao" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="PORTECOS">
+                            </div>
+                            <div>
+                                <label for="siglaInstituicao" class="block text-sm font-medium text-gray-700 mb-1">Sigla</label>
+                                <input type="text" id="siglaInstituicao" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" value="PORTECOS">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <h2 class="text-lg font-semibold text-gray-700 mb-3">Informações de Contato</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label for="emailContato" class="block text-sm font-medium text-gray-700 mb-1">Email de Contato</label>
+                                <input type="email" id="emailContato" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="exemplo@portecos.com">
+                            </div>
+                            <div>
+                                <label for="telefoneContato" class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                                <input type="tel" id="telefoneContato" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="+244 9XX XXX XXX">
+                            </div>
+                            <div>
+                                <label for="enderecoContato" class="block text-sm font-medium text-gray-700 mb-1">Endereço</label>
+                                <input type="text" id="enderecoContato" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="Rua da Exemplo, Luanda">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <h2 class="text-lg font-semibold text-gray-700 mb-3">Informações Legais e Criador</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="dataFundacao" class="block text-sm font-medium text-gray-700 mb-1">Data de Fundação</label>
+                                <input type="date" id="dataFundacao" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Criado por</label>
+                                <p class="text-gray-700 font-semibold">FALK CORPORATION</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-right">
+                        <button class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md shadow-md transition">Salvar Configurações</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="turmaModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="p-6">
+                <h2 id="turmaModalTitle" class="text-xl font-bold mb-4"></h2>
+                <form id="turmaForm">
+                    <input type="hidden" id="turmaId">
+                    <div class="mb-4">
+                        <label for="nomeTurma" class="block text-sm font-medium text-gray-700 mb-1">Nome da Turma</label>
+                        <input type="text" id="nomeTurma" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="cursoTurma" class="block text-sm font-medium text-gray-700 mb-1">Curso</label>
+                        <select id="cursoTurma" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                            </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="dataInicioTurma" class="block text-sm font-medium text-gray-700 mb-1">Data de Início</label>
+                        <input type="date" id="dataInicioTurma" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="dataFimTurma" class="block text-sm font-medium text-gray-700 mb-1">Data de Fim</label>
+                        <input type="date" id="dataFimTurma" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="statusTurma" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                        <select id="statusTurma" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                            <option value="emAndamento">Em Andamento</option>
+                            <option value="futura">Futura</option>
+                            <option value="concluida">Concluída</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end space-x-2">
+                        <button type="button" onclick="closeTurmaModal()" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-100 transition">Cancelar</button>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow-md transition">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="formadorModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="p-6">
+                <h2 id="formadorModalTitle" class="text-xl font-bold mb-4"></h2>
+                <form id="formadorForm">
+                    <input type="hidden" id="formadorId">
+                    <div class="mb-4">
+                        <label for="nomeFormador" class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+                        <input type="text" id="nomeFormador" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="emailFormador" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" id="emailFormador" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="especialidadeFormador" class="block text-sm font-medium text-gray-700 mb-1">Especialidade</label>
+                        <input type="text" id="especialidadeFormador" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="telefoneFormador" class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                        <input type="tel" id="telefoneFormador" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div class="flex justify-end space-x-2">
+                        <button type="button" onclick="closeFormadorModal()" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-100 transition">Cancelar</button>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow-md transition">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="addTopCursoModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="p-6">
+                <h2 class="text-xl font-bold mb-4">Adicionar Curso ao Topo</h2>
+                <form id="topCursoForm">
+                    <input type="hidden" id="topCursoId">
+                    <div class="mb-4">
+                        <label for="selectTopCurso" class="block text-sm font-medium text-gray-700 mb-1">Selecionar Curso</label>
+                        <select id="selectTopCurso" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                            </select>
+                    </div>
+                    <div class="flex justify-end space-x-2">
+                        <button type="button" onclick="closeAddTopCursoModal()" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-100 transition">Cancelar</button>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow-md transition">Adicionar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="financasEditModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="p-6">
+                <h2 class="text-xl font-bold mb-4">Editar Dados Financeiros</h2>
+                <form id="financasForm">
+                    <div class="mb-4">
+                        <label for="editReceitaMensal" class="block text-sm font-medium text-gray-700 mb-1">Receita Mensal Prevista (Kz)</label>
+                        <input type="number" id="editReceitaMensal" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="editDespesasMensais" class="block text-sm font-medium text-gray-700 mb-1">Despesas Mensais Previstas (Kz)</label>
+                        <input type="number" id="editDespesasMensais" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="flex justify-end space-x-2">
+                        <button type="button" onclick="closeFinancasEditModal()" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-100 transition">Cancelar</button>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow-md transition">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="transacaoModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="p-6">
+                <h2 id="transacaoModalTitle" class="text-xl font-bold mb-4"></h2>
+                <form id="transacaoForm">
+                    <input type="hidden" id="transacaoId">
+                    <div class="mb-4">
+                        <label for="dataTransacao" class="block text-sm font-medium text-gray-700 mb-1">Data</label>
+                        <input type="date" id="dataTransacao" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="descricaoTransacao" class="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
+                        <input type="text" id="descricaoTransacao" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="tipoTransacao" class="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
+                        <select id="tipoTransacao" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                            <option value="receita">Receita</option>
+                            <option value="despesa">Despesa</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="valorTransacao" class="block text-sm font-medium text-gray-700 mb-1">Valor (Kz)</label>
+                        <input type="number" id="valorTransacao" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="flex justify-end space-x-2">
+                        <button type="button" onclick="closeTransacaoModal()" class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-100 transition">Cancelar</button>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow-md transition">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management (using localStorage) ---
+        let appData = {
+            cursos: [],
+            turmas: [],
+            formadores: [],
+            topCursos: [],
+            configuracoes: {
+                nomeInstituicao: "PORTECOS",
+                siglaInstituicao: "PORTECOS",
+                emailContato: "",
+                telefoneContato: "",
+                enderecoContato: "",
+                dataFundacao: "",
+                criadoPor: "FALK CORPORATION"
+            },
+            financas: {
+                receitaMensalPrevista: 0,
+                despesasMensaisPrevistas: 0,
+                transacoes: []
+            }
+        };
+
+        // Load data from localStorage or use defaults
+        function loadData() {
+            const savedData = localStorage.getItem('portecosAppData');
+            if (savedData) {
+                appData = JSON.parse(savedData);
+            } else {
+                // Set default config values if none exist
+                appData.configuracoes.nomeInstituicao = "PORTECOS";
+                appData.configuracoes.siglaInstituicao = "PORTECOS";
+                appData.configuracoes.criadoPor = "FALK CORPORATION";
+            }
+            renderAllData();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('portecosAppData', JSON.stringify(appData));
+        }
+
+        // --- Render Functions ---
+        function renderDashboard() {
+            document.getElementById('totalCursos').textContent = appData.cursos.length;
+            const activeTurmas = appData.turmas.filter(t => t.status === 'emAndamento').length;
+            document.getElementById('turmasAtivas').textContent = activeTurmas;
+            document.getElementById('totalFormadores').textContent = appData.formadores.length;
+            updateFinanceSummary();
+            renderTopCursos();
+            renderEnrollmentsChart();
+        }
+
+        function renderGestaoCursos() {
+            const emAndamento = appData.cursos.filter(c => c.status === 'emAndamento');
+            const porAbrir = appData.cursos.filter(c => c.status === 'porAbrir');
+
+            document.getElementById('countEmAndamento').textContent = emAndamento.length;
+            document.getElementById('countPorAbrir').textContent = porAbrir.length;
+
+            renderCourseList('listaAndamentoCursos', emAndamento);
+            renderCourseList('listaPorAbrirCursos', porAbrir);
+        }
+
+        function renderCourseList(elementId, courses) {
+            const listElement = document.getElementById(elementId);
+            listElement.innerHTML = '';
+            if (courses.length === 0) {
+                listElement.innerHTML = '<p class="text-center text-gray-500 p-4">Nenhum curso encontrado.</p>';
+                return;
+            }
+            courses.forEach(curso => {
+                const div = document.createElement('div');
+                div.className = 'bg-white p-4 rounded-lg shadow course-card';
+                div.innerHTML = `
+                    <h3 class="font-semibold text-lg text-gray-700">${curso.titulo}</h3>
+                    <p class="text-sm text-gray-500">Turma: ${curso.turma}</p>
+                    <p class="text-sm text-gray-500">Dias: ${curso.dias}</p>
+                    <p class="text-sm text-gray-500">Horário: ${curso.horario}</p>
+                    <div class="mt-2 flex justify-end space-x-2">
+                        <button onclick="editCurso('${curso.id}')" class="text-blue-500 hover:text-blue-700"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteCurso('${curso.id}')" class="text-red-500 hover:text-red-700"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                `;
+                listElement.appendChild(div);
+            });
+        }
+
+        function renderTurmas() {
+            const turmasAndamento = appData.turmas.filter(t => t.status === 'emAndamento');
+            const turmasFuturas = appData.turmas.filter(t => t.status === 'futura');
+
+            renderTurmaList('listaTurmasAndamento', turmasAndamento);
+            renderTurmaList('listaTurmasFuturas', turmasFuturas);
+        }
+
+        function renderTurmaList(elementId, turmas) {
+            const listElement = document.getElementById(elementId);
+            listElement.innerHTML = '';
+            if (turmas.length === 0) {
+                listElement.innerHTML = '<p class="text-center text-gray-500 p-4">Nenhuma turma encontrada.</p>';
+                return;
+            }
+            turmas.forEach(turma => {
+                const div = document.createElement('div');
+                div.className = 'p-4';
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="font-medium text-gray-800">${turma.nome}</h3>
+                            <p class="text-sm text-gray-500">Curso: ${getCursoNomeById(turma.cursoId)}</p>
+                            <p class="text-sm text-gray-500">${turma.dataInicio} - ${turma.dataFim}</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="openTurmaModal('edit', '${turma.id}')" class="text-blue-500 hover:text-blue-700"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteTurma('${turma.id}')" class="text-red-500 hover:text-red-700"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                `;
+                listElement.appendChild(div);
+            });
+        }
+
+        function renderFormadores() {
+            const gridElement = document.getElementById('formadores-grid');
+            gridElement.innerHTML = '';
+            if (appData.formadores.length === 0) {
+                gridElement.innerHTML = '<p class="text-center text-gray-500 p-4 col-span-full">Nenhum formador cadastrado.</p>';
+                return;
+            }
+            appData.formadores.forEach(formador => {
+                const div = document.createElement('div');
+                div.className = 'bg-white p-4 rounded-lg shadow formador-card';
+                div.innerHTML = `
+                    <div class="flex flex-col items-center text-center">
+                        <img src="https://via.placeholder.com/100" alt="${formador.nome}" class="w-24 h-24 rounded-full mb-4 object-cover">
+                        <h3 class="font-semibold text-lg text-gray-700">${formador.nome}</h3>
+                        <p class="text-sm text-gray-500">${formador.especialidade}</p>
+                        <p class="text-sm text-gray-500">${formador.email}</p>
+                        <div class="mt-4 flex justify-center space-x-3">
+                            <button onclick="openFormadorModal('edit', '${formador.id}')" class="text-blue-500 hover:text-blue-700"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteFormador('${formador.id}')" class="text-red-500 hover:text-red-700"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                `;
+                gridElement.appendChild(div);
+            });
+        }
+
+        function renderConfiguracoes() {
+            document.getElementById('nomeInstituicao').value = appData.configuracoes.nomeInstituicao;
+            document.getElementById('siglaInstituicao').value = appData.configuracoes.siglaInstituicao;
+            document.getElementById('emailContato').value = appData.configuracoes.emailContato;
+            document.getElementById('telefoneContato').value = appData.configuracoes.telefoneContato;
+            document.getElementById('enderecoContato').value = appData.configuracoes.enderecoContato;
+            document.getElementById('dataFundacao').value = appData.configuracoes.dataFundacao;
+            document.querySelector('#configuracoes p[class*="font-semibold"]').textContent = appData.configuracoes.criadoPor;
+        }
+
+        function renderTopCursos() {
+            const listElement = document.getElementById('topCursosList');
+            listElement.innerHTML = '';
+            if (appData.topCursos.length === 0) {
+                listElement.innerHTML = '<p class="text-center text-gray-500 p-4">Nenhum curso no topo.</p>';
+                return;
+            }
+            appData.topCursos.forEach(cursoId => {
+                const curso = appData.cursos.find(c => c.id === cursoId);
+                if (curso) {
+                    const div = document.createElement('div');
+                    div.className = 'flex justify-between items-center';
+                    div.innerHTML = `
+                        <span class="text-gray-700 font-medium">${curso.titulo}</span>
+                        <button onclick="removeTopCurso('${curso.id}')" class="text-red-500 hover:text-red-700"><i class="fas fa-times-circle"></i></button>
+                    `;
+                    listElement.appendChild(div);
+                }
+            });
+        }
+
+        function renderTransacoesTable() {
+            const tableBody = document.getElementById('historicoTransacoes');
+            tableBody.innerHTML = '';
+            if (appData.financas.transacoes.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">Nenhuma transação registrada.</td></tr>';
+                return;
+            }
+            appData.financas.transacoes.forEach(transacao => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${new Date(transacao.data).toLocaleDateString()}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${transacao.descricao}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${transacao.tipo === 'receita' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${transacao.tipo === 'receita' ? 'Receita' : 'Despesa'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium ${transacao.tipo === 'receita' ? 'text-green-600' : 'text-red-600'}">${transacao.valor.toLocaleString('pt-AO')} Kz</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <button onclick="editTransacao('${transacao.id}')" class="text-blue-500 hover:text-blue-700 mr-2"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteTransacao('${transacao.id}')" class="text-red-500 hover:text-red-700"><i class="fas fa-trash-alt"></i></button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+
+        function renderAllData() {
+            renderDashboard();
+            renderGestaoCursos();
+            renderTurmas();
+            renderFormadores();
+            renderConfiguracoes();
+            renderTransacoesTable();
+            populateCursoSelects(); // Populate selects for modals
+        }
+
+        // --- Chart Rendering ---
+        let enrollmentsChartInstance = null;
+        function renderEnrollmentsChart() {
+            const ctx = document.getElementById('enrollmentsChart').getContext('2d');
+            if (enrollmentsChartInstance) {
+                enrollmentsChartInstance.destroy();
+            }
+
+            const period = document.getElementById('enrollmentPeriod').value;
+            let labels = [];
+            let data = [];
+            const now = new Date();
+
+            let startDate = new Date();
+            if (period === '6') {
+                startDate.setMonth(now.getMonth() - 5);
+                for (let i = 0; i < 6; i++) {
+                    const date = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+                    labels.push(date.toLocaleString('pt-AO', { month: 'short', year: 'numeric' }));
+                    startDate.setMonth(startDate.getMonth() + 1);
+                }
+            } else if (period === '12') {
+                startDate.setMonth(now.getMonth() - 11);
+                for (let i = 0; i < 12; i++) {
+                    const date = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+                    labels.push(date.toLocaleString('pt-AO', { month: 'short', year: 'numeric' }));
+                    startDate.setMonth(startDate.getMonth() + 1);
+                }
+            } else if (period === 'year') {
+                for (let i = 0; i < 12; i++) {
+                    const date = new Date(now.getFullYear(), i, 1);
+                    labels.push(date.toLocaleString('pt-AO', { month: 'short', year: 'numeric' }));
+                }
+            }
+
+            // Placeholder data generation - replace with actual enrollment data logic
+            labels.forEach((label, index) => {
+                data.push(Math.floor(Math.random() * 50) + 10); // Random data for now
+            });
+
+            enrollmentsChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Inscrições',
+                        data: data,
+                        borderColor: 'rgb(59, 130, 246)',
+                        tension: 0.1,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        let receitasCursoChartInstance = null;
+        function renderReceitasCursoChart() {
+            const ctx = document.getElementById('receitasCursoChart').getContext('2d');
+            if (receitasCursoChartInstance) {
+                receitasCursoChartInstance.destroy();
+            }
+
+            const cursoLabels = appData.cursos.map(c => c.titulo);
+            const cursoData = appData.cursos.map(c => {
+                // Calculate revenue for each course based on transactions
+                const courseTransactions = appData.financas.transacoes.filter(t => t.cursoId === c.id && t.tipo === 'receita');
+                return courseTransactions.reduce((sum, t) => sum + t.valor, 0);
+            });
+
+            receitasCursoChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: cursoLabels,
+                    datasets: [{
+                        label: 'Receita por Curso (Kz)',
+                        data: cursoData,
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.6)',
+                            'rgba(245, 158, 11, 0.6)',
+                            'rgba(34, 197, 94, 0.6)',
+                            'rgba(239, 68, 68, 0.6)',
+                            'rgba(139, 92, 246, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(34, 197, 94, 1)',
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(139, 92, 246, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // --- Section Navigation ---
+        function showSection(sectionId) {
+            document.querySelectorAll('section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(sectionId).classList.remove('hidden');
+            document.getElementById('sectionTitle').textContent = sectionId.replace(/([A-Z])/g, ' $1').trim().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+            if (sectionId === 'dashboard') {
+                 renderDashboard();
+            } else if (sectionId === 'gestaoCursos') {
+                renderGestaoCursos();
+            } else if (sectionId === 'turmas') {
+                renderTurmas();
+            } else if (sectionId === 'formadores') {
+                renderFormadores();
+            } else if (sectionId === 'configuracoes') {
+                renderConfiguracoes();
+            } else if (sectionId === 'financas') {
+                renderFinanceSection(); // New function to render finance section
+            }
+        }
+
+        function setActive(event) {
+            document.querySelectorAll('.sidebar ul a').forEach(a => a.classList.remove('active-tab'));
+            event.currentTarget.classList.add('active-tab');
+        }
+
+        function toggleSubmenu(event, submenuId) {
+            event.preventDefault();
+            const submenu = document.getElementById(submenuId);
+            const arrow = event.currentTarget.querySelector('.dropdown-arrow');
+            submenu.classList.toggle('open');
+            arrow.classList.toggle('rotated');
+
+            // Close other submenus if this one opens
+            document.querySelectorAll('.submenu').forEach(sub => {
+                if (sub.id !== submenuId && sub.classList.contains('open')) {
+                    sub.classList.remove('open');
+                    const otherArrow = sub.parentElement.querySelector('.dropdown-arrow');
+                    if (otherArrow) otherArrow.classList.remove('rotated');
+                }
+            });
+        }
+
+        // --- Mobile Sidebar Toggle ---
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const mobileSidebar = document.getElementById('mobileSidebar');
+        const closeSidebar = document.getElementById('closeSidebar');
+
+        sidebarToggle.addEventListener('click', () => {
+            mobileSidebar.classList.toggle('-translate-x-full');
+        });
+
+        closeSidebar.addEventListener('click', () => {
+            mobileSidebar.classList.add('-translate-x-full');
+        });
+
+        function closeMobileSidebar() {
+            mobileSidebar.classList.add('-translate-x-full');
+        }
+
+        // --- Dark Mode Toggle ---
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        darkModeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const icon = darkModeToggle.querySelector('i');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+            saveDarkModePreference();
+        });
+
+        function saveDarkModePreference() {
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        function loadDarkModePreference() {
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark-mode');
+                const icon = darkModeToggle.querySelector('i');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+        }
+
+        // --- Language Dropdown ---
+        const languageDropdownButton = document.getElementById('languageDropdownButton');
+        const languageDropdown = document.getElementById('languageDropdown');
+
+        languageDropdownButton.addEventListener('click', () => {
+            languageDropdown.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('#languageDropdown a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const lang = link.getAttribute('data-lang');
+                document.getElementById('currentLanguage').textContent = lang.toUpperCase();
+                languageDropdown.classList.add('hidden');
+                // Implement actual language change logic here if needed
+                alert(`Idioma alterado para: ${lang.toUpperCase()}`);
+            });
+        });
+
+        // Close language dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!languageDropdownButton.contains(e.target) && !languageDropdown.contains(e.target)) {
+                languageDropdown.classList.add('hidden');
+            }
+        });
+
+
+        // --- Course Management ---
+        const cursoForm = document.getElementById('cursoForm');
+        const cursoIdInput = document.getElementById('cursoId');
+
+        cursoForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = cursoIdInput.value || uuidv4();
+            const titulo = document.getElementById('tituloCurso').value;
+            const turma = document.getElementById('turmaCurso').value;
+            const dias = document.getElementById('diasCurso').value;
+            const horario = document.getElementById('horarioCurso').value;
+            const alunos = parseInt(document.getElementById('alunosCurso').value);
+            const preenchimento = parseInt(document.getElementById('preenchimentoCurso').value);
+            const status = document.getElementById('statusCurso').value;
+            const topicos = document.getElementById('topicosCurso').value.split(',').map(topic => topic.trim()).filter(topic => topic);
+
+            const existingCursoIndex = appData.cursos.findIndex(c => c.id === id);
+            const newCurso = {
+                id,
+                titulo,
+                turma,
+                dias,
+                horario,
+                alunos,
+                preenchimento,
+                status,
+                topicos
+            };
+
+            if (existingCursoIndex > -1) {
+                appData.cursos[existingCursoIndex] = newCurso;
+                alert('Curso atualizado com sucesso!');
+            } else {
+                appData.cursos.push(newCurso);
+                alert('Curso adicionado com sucesso!');
+            }
+            saveData();
+            renderGestaoCursos();
+            cursoForm.reset();
+            cursoIdInput.value = '';
+            showSection('gestaoCursos'); // Redirect back to course management
+        });
+
+        function editCurso(id) {
+            const curso = appData.cursos.find(c => c.id === id);
+            if (curso) {
+                cursoIdInput.value = curso.id;
+                document.getElementById('tituloCurso').value = curso.titulo;
+                document.getElementById('turmaCurso').value = curso.turma;
+                document.getElementById('diasCurso').value = curso.dias;
+                document.getElementById('horarioCurso').value = curso.horario;
+                document.getElementById('alunosCurso').value = curso.alunos;
+                document.getElementById('preenchimentoCurso').value = curso.preenchimento;
+                document.getElementById('statusCurso').value = curso.status;
+                document.getElementById('topicosCurso').value = curso.topicos.join(', ');
+                showSection('adicionarCurso');
+            }
+        }
+
+        function deleteCurso(id) {
+            if (confirm('Tem certeza que deseja excluir este curso? Todas as turmas associadas podem ser afetadas.')) {
+                appData.cursos = appData.cursos.filter(c => c.id !== id);
+                // Also remove from topCursos if it exists there
+                appData.topCursos = appData.topCursos.filter(cursoId => cursoId !== id);
+                saveData();
+                renderGestaoCursos();
+                renderTopCursos();
+                alert('Curso excluído com sucesso!');
+            }
+        }
+
+        // --- Turma Management ---
+        const turmaForm = document.getElementById('turmaForm');
+        const turmaModalTitle = document.getElementById('turmaModalTitle');
+        const turmaIdInput = document.getElementById('turmaId');
+        const turmaModal = document.getElementById('turmaModal');
+
+        function openTurmaModal(mode, id = null) {
+            turmaForm.reset();
+            turmaIdInput.value = '';
+            if (mode === 'create') {
+                turmaModalTitle.textContent = 'Criar Nova Turma';
+            } else if (mode === 'edit') {
+                turmaModalTitle.textContent = 'Editar Turma';
+                const turma = appData.turmas.find(t => t.id === id);
+                if (turma) {
+                    turmaIdInput.value = turma.id;
+                    document.getElementById('nomeTurma').value = turma.nome;
+                    document.getElementById('cursoTurma').value = turma.cursoId;
+                    document.getElementById('dataInicioTurma').value = turma.dataInicio;
+                    document.getElementById('dataFimTurma').value = turma.dataFim;
+                    document.getElementById('statusTurma').value = turma.status;
+                }
+            }
+            turmaModal.classList.remove('hidden');
+        }
+
+        function closeTurmaModal() {
+            turmaModal.classList.add('hidden');
+        }
+
+        turmaForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = turmaIdInput.value || uuidv4();
+            const nome = document.getElementById('nomeTurma').value;
+            const cursoId = document.getElementById('cursoTurma').value;
+            const dataInicio = document.getElementById('dataInicioTurma').value;
+            const dataFim = document.getElementById('dataFimTurma').value;
+            const status = document.getElementById('statusTurma').value;
+
+            const newTurma = { id, nome, cursoId, dataInicio, dataFim, status };
+            const existingTurmaIndex = appData.turmas.findIndex(t => t.id === id);
+
+            if (existingTurmaIndex > -1) {
+                appData.turmas[existingTurmaIndex] = newTurma;
+                alert('Turma atualizada com sucesso!');
+            } else {
+                appData.turmas.push(newTurma);
+                alert('Turma criada com sucesso!');
+            }
+            saveData();
+            renderTurmas();
+            closeTurmaModal();
+        });
+
+        function deleteTurma(id) {
+            if (confirm('Tem certeza que deseja excluir esta turma?')) {
+                appData.turmas = appData.turmas.filter(t => t.id !== id);
+                saveData();
+                renderTurmas();
+                alert('Turma excluída com sucesso!');
+            }
+        }
+
+        function filterTurmas(status) {
+            let filteredTurmas = [];
+            if (status === 'all') {
+                filteredTurmas = appData.turmas;
+            } else {
+                filteredTurmas = appData.turmas.filter(t => t.status === status);
+            }
+            renderTurmaList('listaTurmasAndamento', filteredTurmas.filter(t => t.status === 'emAndamento'));
+            renderTurmaList('listaTurmasFuturas', filteredTurmas.filter(t => t.status === 'futura'));
+
+            // Update active tab styling
+            document.querySelectorAll('.turmas-filter-button').forEach(btn => btn.classList.remove('active-tab', 'border-blue-600'));
+            event.target.classList.add('active-tab', 'border-blue-600');
+        }
+
+        // --- Formador Management ---
+        const formadorForm = document.getElementById('formadorForm');
+        const formadorModalTitle = document.getElementById('formadorModalTitle');
+        const formadorIdInput = document.getElementById('formadorId');
+        const formadorModal = document.getElementById('formadorModal');
+
+        function openFormadorModal(mode, id = null) {
+            formadorForm.reset();
+            formadorIdInput.value = '';
+            if (mode === 'create') {
+                formadorModalTitle.textContent = 'Adicionar Novo Formador';
+            } else if (mode === 'edit') {
+                formadorModalTitle.textContent = 'Editar Formador';
+                const formador = appData.formadores.find(f => f.id === id);
+                if (formador) {
+                    formadorIdInput.value = formador.id;
+                    document.getElementById('nomeFormador').value = formador.nome;
+                    document.getElementById('emailFormador').value = formador.email;
+                    document.getElementById('especialidadeFormador').value = formador.especialidade;
+                    document.getElementById('telefoneFormador').value = formador.telefone;
+                }
+            }
+            formadorModal.classList.remove('hidden');
+        }
+
+        function closeFormadorModal() {
+            formadorModal.classList.add('hidden');
+        }
+
+        formadorForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = formadorIdInput.value || uuidv4();
+            const nome = document.getElementById('nomeFormador').value;
+            const email = document.getElementById('emailFormador').value;
+            const especialidade = document.getElementById('especialidadeFormador').value;
+            const telefone = document.getElementById('telefoneFormador').value;
+
+            const newFormador = { id, nome, email, especialidade, telefone };
+            const existingFormadorIndex = appData.formadores.findIndex(f => f.id === id);
+
+            if (existingFormadorIndex > -1) {
+                appData.formadores[existingFormadorIndex] = newFormador;
+                alert('Formador atualizado com sucesso!');
+            } else {
+                appData.formadores.push(newFormador);
+                alert('Formador adicionado com sucesso!');
+            }
+            saveData();
+            renderFormadores();
+            closeFormadorModal();
+        });
+
+        function deleteFormador(id) {
+            if (confirm('Tem certeza que deseja excluir este formador?')) {
+                appData.formadores = appData.formadores.filter(f => f.id !== id);
+                saveData();
+                renderFormadores();
+                alert('Formador excluído com sucesso!');
+            }
+        }
+
+        // --- Top Cursos Management ---
+        const topCursoForm = document.getElementById('topCursoForm');
+        const selectTopCurso = document.getElementById('selectTopCurso');
+
+        function openAddTopCursoModal() {
+            populateCursoSelects(); // Ensure select is up-to-date
+            document.getElementById('addTopCursoModal').classList.remove('hidden');
+        }
+
+        function closeAddTopCursoModal() {
+            document.getElementById('addTopCursoModal').classList.add('hidden');
+            topCursoForm.reset();
+        }
+
+        function populateCursoSelects() {
+            // Populate for top courses
+            selectTopCurso.innerHTML = '<option value="">Selecione um curso</option>';
+            appData.cursos.forEach(curso => {
+                if (!appData.topCursos.includes(curso.id)) {
+                    const option = document.createElement('option');
+                    option.value = curso.id;
+                    option.textContent = curso.titulo;
+                    selectTopCurso.appendChild(option);
+                }
+            });
+             // Populate for turma modal
+            const cursoTurmaSelect = document.getElementById('cursoTurma');
+             if (cursoTurmaSelect) {
+                cursoTurmaSelect.innerHTML = '<option value="">Selecione um curso</option>';
+                appData.cursos.forEach(curso => {
+                    const option = document.createElement('option');
+                    option.value = curso.id;
+                    option.textContent = curso.titulo;
+                    cursoTurmaSelect.appendChild(option);
+                });
+            }
+        }
+
+        topCursoForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const cursoId = document.getElementById('selectTopCurso').value;
+            if (cursoId && !appData.topCursos.includes(cursoId)) {
+                appData.topCursos.push(cursoId);
+                saveData();
+                renderTopCursos();
+                closeAddTopCursoModal();
+                alert('Curso adicionado à lista de destaques!');
+            } else if (appData.topCursos.includes(cursoId)) {
+                alert('Este curso já está na lista de destaques.');
+            } else {
+                alert('Por favor, selecione um curso.');
+            }
+        });
+
+        function removeTopCurso(cursoId) {
+            if (confirm('Tem certeza que deseja remover este curso da lista de destaques?')) {
+                appData.topCursos = appData.topCursos.filter(id => id !== cursoId);
+                saveData();
+                renderTopCursos();
+                alert('Curso removido da lista de destaques.');
+            }
+        }
+
+        // --- Finance Management ---
+        const editFinancasBtn = document.getElementById('editFinancasBtn');
+        const financasEditModal = document.getElementById('financasEditModal');
+        const financasForm = document.getElementById('financasForm');
+        const transacaoModal = document.getElementById('transacaoModal');
+        const transacaoForm = document.getElementById('transacaoForm');
+
+        editFinancasBtn.addEventListener('click', () => {
+            document.getElementById('editReceitaMensal').value = appData.financas.receitaMensalPrevista;
+            document.getElementById('editDespesasMensais').value = appData.financas.despesasMensaisPrevistas;
+            financasEditModal.classList.remove('hidden');
+        });
+
+        function closeFinancasEditModal() {
+            financasEditModal.classList.add('hidden');
+        }
+
+        financasForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            appData.financas.receitaMensalPrevista = parseFloat(document.getElementById('editReceitaMensal').value);
+            appData.financas.despesasMensaisPrevistas = parseFloat(document.getElementById('editDespesasMensais').value);
+            saveData();
+            updateFinanceSummary();
+            closeFinancasEditModal();
+            alert('Dados financeiros atualizados!');
+        });
+
+        function updateFinanceSummary() {
+            const totalReceitas = appData.financas.transacoes
+                .filter(t => t.tipo === 'receita')
+                .reduce((sum, t) => sum + t.valor, 0);
+            const totalDespesas = appData.financas.transacoes
+                .filter(t => t.tipo === 'despesa')
+                .reduce((sum, t) => sum + t.valor, 0);
+            const saldo = totalReceitas - totalDespesas;
+
+            document.getElementById('totalReceitas').textContent = totalReceitas.toLocaleString('pt-AO') + ' Kz';
+            document.getElementById('totalDespesas').textContent = totalDespesas.toLocaleString('pt-AO') + ' Kz';
+            document.getElementById('saldoFinanceiro').textContent = saldo.toLocaleString('pt-AO') + ' Kz';
+            document.getElementById('receitaMensal').textContent = appData.financas.receitaMensalPrevista.toLocaleString('pt-AO') + ' Kz'; // Update dashboard
+        }
+
+        function renderFinanceSection() {
+            updateFinanceSummary();
+            renderTransacoesTable();
+            renderReceitasCursoChart();
+        }
+
+        // Add Transaction Modal
+        function openTransacaoModal(mode, id = null) {
+            transacaoForm.reset();
+            transacaoForm.querySelector('input[type="hidden"]').value = ''; // Clear hidden ID
+            if (mode === 'create') {
+                document.getElementById('transacaoModalTitle').textContent = 'Adicionar Transação';
+                // Set default date to today
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('dataTransacao').value = today;
+            } else if (mode === 'edit') {
+                document.getElementById('transacaoModalTitle').textContent = 'Editar Transação';
+                const transacao = appData.financas.transacoes.find(t => t.id === id);
+                if (transacao) {
+                    transacaoForm.querySelector('input[type="hidden"]').value = transacao.id;
+                    document.getElementById('dataTransacao').value = transacao.data.split('T')[0]; // Format date for input
+                    document.getElementById('descricaoTransacao').value = transacao.descricao;
+                    document.getElementById('tipoTransacao').value = transacao.tipo;
+                    document.getElementById('valorTransacao').value = transacao.valor;
+                }
+            }
+            transacaoModal.classList.remove('hidden');
+        }
+
+        function closeTransacaoModal() {
+            transacaoModal.classList.add('hidden');
+        }
+
+        transacaoForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = transacaoForm.querySelector('input[type="hidden"]').value || uuidv4();
+            const data = document.getElementById('dataTransacao').value;
+            const descricao = document.getElementById('descricaoTransacao').value;
+            const tipo = document.getElementById('tipoTransacao').value;
+            const valor = parseFloat(document.getElementById('valorTransacao').value);
+
+            const newTransacao = { id, data, descricao, tipo, valor };
+            const existingTransacaoIndex = appData.financas.transacoes.findIndex(t => t.id === id);
+
+            if (existingTransacaoIndex > -1) {
+                appData.financas.transacoes[existingTransacaoIndex] = newTransacao;
+                alert('Transação atualizada com sucesso!');
+            } else {
+                appData.financas.transacoes.push(newTransacao);
+                alert('Transação adicionada com sucesso!');
+            }
+            saveData();
+            renderFinanceSection(); // Re-render finance section to update summary and table
+            closeTransacaoModal();
+        });
+
+        function editTransacao(id) {
+            openTransacaoModal('edit', id);
+        }
+
+        function deleteTransacao(id) {
+            if (confirm('Tem certeza que deseja excluir esta transação?')) {
+                appData.financas.transacoes = appData.financas.transacoes.filter(t => t.id !== id);
+                saveData();
+                renderFinanceSection();
+                alert('Transação excluída com sucesso!');
+            }
+        }
+
+        // Helper to get course name by ID
+        function getCursoNomeById(cursoId) {
+            const curso = appData.cursos.find(c => c.id === cursoId);
+            return curso ? curso.titulo : 'Curso Desconhecido';
+        }
+
+        // Utility function for generating unique IDs
+        function uuidv4() {
+            return ([1e7]+-+[1e3]+-+[4e3]+-+[8e3]+-+[1e11]).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            loadDarkModePreference();
+            showSection('dashboard'); // Show dashboard by default
+
+            // Add explicit click handler for transactions table add button
+            const addTransactionBtn = document.createElement('button');
+            addTransactionBtn.textContent = 'Adicionar Transação';
+            addTransactionBtn.className = 'bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center shadow-md transition duration-300 ease-in-out mt-4';
+            addTransactionBtn.onclick = () => openTransacaoModal('create');
+            document.querySelector('#financas section > div:first-of-type > div:last-child').appendChild(addTransactionBtn); // Append to the right div
+
+            // Add event listener for enrollment period change
+            document.getElementById('enrollmentPeriod').addEventListener('change', renderEnrollmentsChart);
+
+            // Add event listeners for the tab buttons in Gestão de Cursos
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active-tab', 'border-b-2', 'border-blue-600'));
+                    button.classList.add('active-tab', 'border-b-2', 'border-blue-600');
+                });
+            });
+
+            // Initial render of charts
+            renderEnrollmentsChart();
+            renderReceitasCursoChart();
+        });
+    </script>
+</body>
+</html>
